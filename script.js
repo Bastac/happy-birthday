@@ -230,27 +230,32 @@ document.querySelectorAll('.slide').forEach(slide => {
 
     const isMobile = window.innerWidth <= 768;
     const zones = isMobile ? [
-        { t1: 9,  t2: 16, side: 'left',  s1: 4, s2: 18 },
-        { t1: 11, t2: 18, side: 'right', s1: 4, s2: 18 },
-        { t1: 79, t2: 85, side: 'left',  s1: 4, s2: 18 },
-        { t1: 79, t2: 85, side: 'right', s1: 4, s2: 18 }
+        { vSide: 'top',    v1: 5,  v2: 9,  hSide: 'left',  h1: 4, h2: 14 }, // самый верх слева
+        { vSide: 'top',    v1: 11, v2: 14, hSide: 'right', h1: 4, h2: 14 }, // под плеером справа
+        { vSide: 'bottom', v1: 5,  v2: 10, hSide: 'left',  h1: 4, h2: 14 }, // самый низ слева
+        { vSide: 'bottom', v1: 5,  v2: 10, hSide: 'right', h1: 4, h2: 14 }  // самый низ справа
     ] : [
-        { t1: 8,  t2: 22, side: 'left',  s1: 4, s2: 14 },
-        { t1: 38, t2: 52, side: 'left',  s1: 3, s2: 10 },
-        { t1: 68, t2: 80, side: 'left',  s1: 4, s2: 15 },
-        { t1: 8,  t2: 22, side: 'right', s1: 4, s2: 14 },
-        { t1: 38, t2: 52, side: 'right', s1: 3, s2: 10 },
-        { t1: 68, t2: 80, side: 'right', s1: 4, s2: 15 }
+        { vSide: 'top', v1: 8,  v2: 22, hSide: 'left',  h1: 4, h2: 14 },
+        { vSide: 'top', v1: 38, v2: 52, hSide: 'left',  h1: 3, h2: 10 },
+        { vSide: 'top', v1: 68, v2: 80, hSide: 'left',  h1: 4, h2: 15 },
+        { vSide: 'top', v1: 8,  v2: 22, hSide: 'right', h1: 4, h2: 14 },
+        { vSide: 'top', v1: 38, v2: 52, hSide: 'right', h1: 3, h2: 10 },
+        { vSide: 'top', v1: 68, v2: 80, hSide: 'right', h1: 4, h2: 15 }
     ];
+
     zones.sort(() => Math.random() - 0.5);
 
     items.forEach((el, index) => {
         const z = zones[index % zones.length];
         el.style.top = 'auto'; el.style.bottom = 'auto'; el.style.left = 'auto'; el.style.right = 'auto';
-        el.style.top = (Math.floor(Math.random() * (z.t2 - z.t1 + 1)) + z.t1) + '%';
-        el.style[z.side] = (Math.floor(Math.random() * (z.s2 - z.s1 + 1)) + z.s1) + '%';
+        
+        const randV = Math.floor(Math.random() * (z.v2 - z.v1 + 1)) + z.v1;
+        const randH = Math.floor(Math.random() * (z.h2 - z.h1 + 1)) + z.h1;
+
+        el.style[z.vSide] = randV + '%';
+        el.style[z.hSide] = randH + '%';
         el.style.setProperty('--rot', (Math.floor(Math.random() * 37) - 18) + 'deg');
-        el.style.zoom = (1.0 + Math.random() * 0.35).toFixed(2);
+        el.style.zoom = isMobile ? '0.85' : (1.0 + Math.random() * 0.35).toFixed(2);
         el.style.opacity = (0.75 + Math.random() * 0.25).toFixed(2);
         el.style.animationDelay = (Math.random() * 3).toFixed(1) + 's';
         el.style.animationDuration = (5 + Math.random() * 3).toFixed(1) + 's';
