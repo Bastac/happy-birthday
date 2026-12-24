@@ -309,7 +309,7 @@ const volIcon = document.getElementById('volIcon');
 const volSlider = document.getElementById('volSlider');
 
 if (bgAudio) {
-    bgAudio.volume = 0.05;
+    bgAudio.volume = volSlider ? parseFloat(volSlider.value) : 0.05;
     bgAudio.addEventListener('timeupdate', () => {
         if (bgAudio.duration) {
             progressFill.style.width = ((bgAudio.currentTime / bgAudio.duration) * 100) + '%';
