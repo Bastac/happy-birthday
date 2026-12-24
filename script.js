@@ -179,29 +179,49 @@ window.addEventListener('scroll', () => {
     }, 150);
 });
 
+// Вспомогательная функция запрета прокрутки без изменения overflow
+function preventScrollInput(e) {
+    e.preventDefault();
+}
+
+function lockScrollSmoothly() {
+    window.addEventListener('wheel', preventScrollInput, { passive: false });
+    window.addEventListener('touchmove', preventScrollInput, { passive: false });
+    window.addEventListener('keydown', preventScrollKeys, { passive: false });
+}
+
+function unlockScrollSmoothly() {
+    window.removeEventListener('wheel', preventScrollInput);
+    window.removeEventListener('touchmove', preventScrollInput);
+    window.removeEventListener('keydown', preventScrollKeys);
+}
+
+function preventScrollKeys(e) {
+    if (['ArrowUp', 'ArrowDown', 'Space', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.code)) {
+        e.preventDefault();
+    }
+}
+
 function runStatsAnimation() {
     statsAnimated = true;
 
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
+    // Мягко блокируем колесо, свайп и клавиши без дёрганья вёрстки
+    lockScrollSmoothly();
 
     const counters = statsGrid.querySelectorAll('.stat-num');
-    const duration = 3500; // Общее время: 3.5 секунды
-    const splitTime = 0.35; // 35% времени (1.2 сек) тратим на отрезок 0 -> 10
+    const duration = 3500;
+    const splitTime = 0.35;
     const startTime = performance.now();
 
     function updateNumbers(currentTime) {
         const elapsed = currentTime - startTime;
         const rawProgress = Math.min(elapsed / duration, 1);
 
-        // Двухфазная кривая: сначала плавно до 10% (до 10/10), потом равномерно до 100%
         let customProgress;
         if (rawProgress < splitTime) {
-            // Отрезок 0 -> 0.10 (от 0 до 10/10)
             const p1 = rawProgress / splitTime;
             customProgress = p1 * 0.10;
         } else {
-            // Отрезок 0.10 -> 1.00 (от 10/10 до 100/10) с мягким замедлением в самом конце
             const p2 = (rawProgress - splitTime) / (1 - splitTime);
             const easeOut = 1 - Math.pow(1 - p2, 1.8);
             customProgress = 0.10 + easeOut * 0.90;
@@ -236,9 +256,8 @@ function runStatsAnimation() {
                 }
             });
 
-            document.documentElement.style.overflow = '';
-            document.body.style.overflow = '';
-            document.body.style.overflowX = 'hidden';
+            // Просто снимаем перехват ввода — страница остаётся стоять идеально ровно
+            unlockScrollSmoothly();
         }
     }
 
