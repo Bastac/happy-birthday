@@ -345,10 +345,6 @@ footer {
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
-@media (max-width: 600px) {
-    .stats-grid { grid-template-columns: 1fr; }
-}
-
 /* Парящие смайлики и мемы по краям слайдов */
 .float-sticker {
     position: absolute;
@@ -383,12 +379,6 @@ footer {
     50% { transform: translateY(-14px) rotate(calc(var(--rot, -8deg) + 6deg)); }
 }
 
-/* На узких экранах (телефонах) уменьшаем и прижимаем ближе к краям */
-@media (max-width: 768px) {
-    .float-sticker { font-size: 32px; opacity: 0.3; }
-    .float-meme { font-size: 11px; padding: 4px 10px; opacity: 0.5; }
-}
-
 /* Парящие гифки по краям слайдов */
 .float-gif {
     position: absolute;
@@ -402,10 +392,6 @@ footer {
     border: 1px solid rgba(255, 255, 255, 0.2);
     animation: floatSlow 6s ease-in-out infinite;
     z-index: 1;
-}
-
-@media (max-width: 768px) {
-    .float-gif { width: 75px; opacity: 0.55; }
 }
 
 /* Контейнер для связки текста и фото */
@@ -441,12 +427,6 @@ footer {
     border: 1px solid rgba(255, 255, 255, 0.25);
     transform: rotate(-4deg); /* лёгкий контр-наклон самой картинки */
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-}
-
-@media (max-width: 768px) {
-    .meme-group { gap: 10px; right: 4% !important; bottom: 12% !important; }
-    .float-gif-inline { width: 95px; }
-    .float-meme-inline { font-size: 12px; padding: 4px 12px; }
 }
 
 /* Контейнер гирлянды, который крепится к верхней грани карточки */
@@ -622,22 +602,6 @@ footer {
     cursor: pointer;
 }
 
-/* Адаптив плеера для телефона */
-@media (max-width: 768px) {
-    .mini-player {
-        top: 12px;
-        right: 12px;
-        padding: 6px 10px;
-        gap: 8px;
-    }
-    .player-info {
-        width: 85px;
-    }
-    #volSlider {
-        width: 40px;
-    }
-}
-
 /* Точки навигации справа по центру */
 .slide-dots {
     position: fixed;
@@ -663,11 +627,6 @@ footer {
     background: #38bdf8;
     transform: scale(1.4);
     box-shadow: 0 0 10px #38bdf8;
-}
-
-@media (max-width: 768px) {
-    .slide-dots { right: 8px; gap: 10px; }
-    .dot-nav { width: 6px; height: 6px; }
 }
 
 /* Стартовый экран поверх всего сайта */
@@ -742,4 +701,87 @@ footer {
 .welcome-btn:hover {
     transform: translateY(-2px) scale(1.03);
     box-shadow: 0 14px 30px rgba(56, 189, 248, 0.6);
+}
+
+/* =========================================================
+   ЕДИНЫЙ БЛОК АДАПТИВА ДЛЯ ТЕЛЕФОНА (вставить в самый низ style.css)
+   ========================================================= */
+@media (max-width: 768px) {
+    /* Сетка статистики в 1 колонку */
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    /* Карточки поверх стикеров */
+    .card, .stat-box {
+        padding: 22px 18px;
+        position: relative;
+        z-index: 5;
+    }
+    .card h2 {
+        font-size: 22px;
+    }
+    .stat-box {
+        padding: 18px;
+    }
+    .stat-num {
+        font-size: 38px;
+    }
+
+    /* Все парящие элементы уходят строго на задний план и уменьшаются */
+    .float-gif, .float-meme, .float-sticker {
+        z-index: 1 !important;
+        zoom: 0.85 !important;
+    }
+    .float-gif {
+        width: 74px !important;
+        opacity: 0.85 !important;
+    }
+    .float-meme {
+        font-size: 12px !important;
+        padding: 5px 12px !important;
+    }
+    .float-sticker {
+        font-size: 28px !important;
+    }
+
+    /* Связка "Эта мы V" на последнем слайде — в правом нижнем углу */
+    .meme-group {
+        right: 12px !important;
+        bottom: 14px !important;
+        gap: 8px !important;
+        z-index: 2 !important;
+    }
+    .float-gif-inline {
+        width: 80px !important;
+    }
+    .float-meme-inline {
+        font-size: 11px !important;
+        padding: 4px 10px !important;
+    }
+
+    /* Компактный плеер в углу */
+    .mini-player {
+        top: 12px;
+        right: 12px;
+        padding: 6px 10px;
+        gap: 8px;
+    }
+    .player-info {
+        width: 85px;
+    }
+    #volSlider {
+        width: 40px;
+    }
+
+    /* Точки навигации сбоку */
+    .slide-dots {
+        right: 8px;
+        gap: 10px;
+    }
+    .dot-nav {
+        width: 6px;
+        height: 6px;
+    }
 }
