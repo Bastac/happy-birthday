@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днём Рождения!</title>
+	<meta property="og:title" content="С Днём Рожденияяя! 🎂">
+	<meta property="og:description" content="Я старался специально для тебя ✨">
+	<link rel="stylesheet" href="style.css">
+    <link rel="icon" id="favicon" href="">
+</head>
+<body>
+	<!-- Компактный стеклянный плеер в правом верхнем углу -->
+	<div class="mini-player" id="miniPlayer">
+		<button class="player-play" id="playBtn" onclick="togglePlay()" title="Пауза / Воспроизвести">▶</button>
+		<div class="player-info">
+			<div class="player-top">
+				<span class="player-title">Хайповый трек</span>
+				<span class="player-time" id="playerTime">0:00</span>
+			</div>
+			<div class="player-progress" id="progressTrack" onclick="seekAudio(event)">
+				<div class="player-progress-fill" id="progressFill"></div>
+			</div>
+		</div>
+		<div class="player-vol">
+			<span id="volIcon" onclick="toggleMute()">🔊</span>
+			<input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.05" oninput="changeVolume(this.value)">
+		</div>
+		<audio id="bgAudio" src="background.mp3" loop></audio>
+	</div>
+	
+	<!-- Точки навигации по слайдам справа -->
+	<div class="slide-dots" id="slideDots"></div>
+
+	<!-- Стартовый экран для запуска музыки и вайба -->
+	<div class="welcome-overlay" id="welcomeOverlay">
+		<div class="welcome-box">
+			<div class="welcome-icon">❄️</div>
+			<h2>Тебе кое-что пришло...</h2>
+			<p>Включи звук и нажми кнопку</p>
+			<button class="welcome-btn" onclick="startExperience()">Открыть поздравление ✨</button>
+		</div>
+	</div>
+
+	<!-- Холст для снегопада -->
+    <canvas id="snowCanvas"></canvas>
+	
+    <!-- Полоска прогресса скролла в самом верху -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Фоновое мягкое свечение -->
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <!-- Слайд 1: Приветствие -->
+    <section class="hero slide">
+		<img src="meme1.gif" class="float-gif" style="top: 15%; left: 12%; --rot: -8deg;" alt="">
+		<video src="meme2.mp4" class="float-gif" style="bottom: 22%; right: 14%; --rot: 15deg" autoplay loop muted playsinline></video>
+		<div class="float-sticker" style="top: 24%; right: 16%; --rot: 8deg;">🥳️</div>
+        <div class="badge">26 ДЕКАБРЯ • ОСОБЫЙ ДЕНЬ</div>
+        <h1>С Днём Рождения,<br><span class="gradient-text">Маша!</span></h1>
+        <p class="hero-sub">Листай вниз, чтобы открыть поздравление</p>
+        <div class="scroll-indicator">
+            <span>↓</span>
+        </div>
+    </section>
+
+    <!-- Секция с выплывающими карточками -->
+    <main class="timeline">
+        
+		<!-- Слайд 2: Карточка 1 -->
+		<section class="slide">
+			<video src="meme3.mp4" class="float-gif" style="top: 10%; right: 24%; --rot: 1deg;" autoplay loop muted playsinline></video>
+			<div class="float-meme" style="bottom: 22%; left: 14%; --rot: -6deg; animation-delay: 1s;">Лучшая в своём деле</div>
+			<div class="card reveal has-garland">
+				<div class="card-tag">01 / ФАКТ</div>
+				<h2>Ты Лучшая</h2>
+				<p>Ты придаёшь мне сил и делаешь каждый мой день только лучше. Ты моя мотивация двигаться вперёд.</p>
+			</div>
+		</section>
+
+		<!-- Слайд 3: Счётчики по центру экрана -->
+		<section class="slide">
+			<video src="meme4.mp4" class="float-gif" style="top: 16%; left: 9%; --rot: -20deg;" autoplay loop muted playsinline></video>
+			<video src="meme5.mp4" class="float-gif" style="bottom: 36%; right: 14%; --rot: 5deg;" autoplay loop muted playsinline></video>
+			<div class="stats-grid reveal" id="statsGrid">
+				<div class="stat-box has-garland">
+					<div class="stat-num" data-target="365">0</div>
+					<div class="stat-desc">дней новых возможностей впереди и креативных идей</div>
+				</div>
+				<div class="stat-box has-garland">
+					<div class="stat-num" data-target="100" data-suffix="/10">0/10</div>
+					<div class="stat-desc">уровень того, как мне с тобой хорошо проводить время</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Слайд 4: Карточка 3 -->
+		<section class="slide">
+			<video src="meme7.mp4" class="float-gif" style="top: 13%; right: 29%; --rot: 0deg;" autoplay loop muted playsinline></video>
+			<div class="float-sticker" style="top: 18%; left: 15%; --rot: -10deg;">🔋</div>
+			<div class="float-meme" style="bottom: 20%; right: 15%; --rot: 7deg; animation-delay: 2s;">Заряд хорошего настроения</div>
+			<div class="card reveal has-garland">
+				<div class="card-tag">02 / ПОЖЕЛАНИЕ</div>
+				<h2>Меньше «надо», больше «хочу»</h2>
+				<p>Желаю, чтобы в новом году ты чаще выбирала себя. Чтобы дела делались легко, задачи решались без нервов, а на то, что реально приносит наслаждение, всегда хватало и времени, и ресурса.</p>
+			</div>
+		</section>
+
+		<!-- Слайд 5: План на год -->
+		<section class="slide">
+			<video src="meme6.mp4" class="float-gif" style="top: 13%; right: 29%; --rot: 0deg;" autoplay loop muted playsinline></video>
+			<img src='meme10.png' class="float-gif" style="top: 24%; left: 16%; --rot: -8deg;" alt="">
+			<div class="card highlight-card reveal has-garland">
+				<div class="card-tag">03 / ПЛАН НА ГОД</div>
+				<h2>Твой минимум на следующие 365 дней:</h2>
+				<ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 16px; color: #e4e4e7;">
+					<li>✨ Ставить свой комфорт и настроение на первое место</li>
+					<li>🔋 Не тратить нервы на то, что того не стоит</li>
+					<li>🚀 Забирать от жизни максимум позитивных эмоций</li>
+					<li>😄 Улыбаться чаще всех :D</li>
+				</ul>
+			</div>
+		</section>
+
+		<!-- Слайд 6: Финальный купон -->
+		<section class="slide">
+			<div class="float-sticker" style="top: 16%; left: 16%; --rot: -15deg;">✨</div>
+			<!-- Связка: плашка сверху со смещением и отступом, картинка снизу -->
+			<div class="meme-group" style="bottom: 18%; right: 6%;">
+				<div class="float-meme-inline">Эта мы V</div>
+				<img src="image1.jpg" class="float-gif-inline" alt="">
+			</div>
+			<div class="float-sticker" style="top: 20%; right: 16%; --rot: 12deg; animation-delay: 1.2s;">🎉</div>
+			<video src="meme8.mp4" class="float-gif" style="bottom: 5%; left: 10%; --rot: -10deg;" autoplay loop muted playsinline></video>
+			<video src="meme9.mp4" class="float-gif" style="bottom: 16%; right: 25%; --rot: 20	deg;" autoplay loop muted playsinline></video>
+			<div class="gift-section reveal">
+				<p class="gift-hint">Нажми на карту, чтобы забрать бонус</p>
+				<div class="gift-card" id="giftCard" onclick="revealGift()">
+					<div class="gift-front">
+						<div class="gift-icon">🎁</div>
+						<h3>Секретный купон</h3>
+						<span>Кликни, чтобы открыть</span>
+					</div>
+					<div class="gift-back">
+						<div class="gift-badge">АКТИВИРОВАНО</div>
+						<h3>Купон на исполнение желания</h3>
+						<p>Исполню ЛЮБОЕ твоё желание один раз. Просто покажи этот экран!</p>
+					</div>
+				</div>
+				<footer style="margin-top: 40px; padding: 0;">Сделано специально для тебя ✨</footer>
+			</div>
+		</section>
+    </main>
+
+    <footer>
+        Сделано специально для тебя ✨
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

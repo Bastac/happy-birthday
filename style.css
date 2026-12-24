@@ -1,0 +1,745 @@
+/* Включаем прилипание скролла к каждому экрану */
+html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+}
+
+/* Скрываем стандартную полосу прокрутки, оставляя саму прокрутку рабочей */
+html, body {
+    scrollbar-width: none; /* для Firefox */
+    -ms-overflow-style: none; /* для старого Edge / IE */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none; /* для Chrome, Safari, Яндекс, Opera и нового Edge */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent; /* убирает синюю вспышку при тапе на телефоне */
+}
+
+/* Холст со снегом на заднем плане */
+#snowCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+body {
+    background: 
+        linear-gradient(rgba(8, 13, 26, 0.45), rgba(8, 13, 26, 0.65)),
+        url('https://plus.unsplash.com/premium_vector-1722006399427-8b81a53dbe7f?q=80&w=1320&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-color: #090d16;
+    color: #f8fafc;
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+/* Полоска прогресса сверху в ледяных тонах */
+.progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #e0f2fe);
+    z-index: 1000;
+    transition: width 0.1s ease-out;
+}
+
+/* Каждый слайд занимает ровно 100% высоты окна и центрирует карточку */
+.slide {
+    height: 100vh;
+    width: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.card, .stats-grid, .gift-section {
+    width: 100%;
+    max-width: 680px;
+}
+
+/* Первый экран (Hero) */
+.hero {
+    text-align: center;
+}
+
+.badge {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+}
+
+.hero h1 {
+    font-size: clamp(40px, 7vw, 76px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+.gradient-text {
+    background: linear-gradient(
+        270deg, 
+        #ffffff, 
+        #e0f2fe, 
+        #7dd3fc, 
+        #f8fafc, 
+        #bae6fd, 
+        #ffffff
+    );
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 16px rgba(224, 242, 254, 0.45));
+    animation: gradientShimmer 5s ease infinite;
+}
+
+@keyframes gradientShimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.hero-sub {
+    font-size: 17px;
+    font-weight: 500;
+    color: #f1f5f9;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.scroll-indicator {
+    position: absolute;
+    bottom: 36px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+
+/* Лёгкие ледяные карточки в едином стиле */
+.card, .stat-box {
+    background: rgba(15, 23, 42, 0.38);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 24px;
+    padding: 36px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.highlight-card {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(125, 211, 252, 0.4);
+}
+
+.card-tag {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #7dd3fc;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    letter-spacing: -0.5px;
+    color: #ffffff;
+}
+
+.card p {
+    font-size: 16px;
+    color: #f1f5f9;
+}
+
+/* Сетка статистики */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.stat-box {
+    padding: 30px;
+    text-align: center;
+}
+
+.stat-num {
+    font-size: 46px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #bae6fd, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+}
+
+.stat-desc {
+    font-size: 15px;
+    color: #e2e8f0;
+}
+
+/* Анимация появления при скролле */
+.reveal {
+    opacity: 0;
+    transform: translateY(45px) scale(0.97);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Интерактивная карта подарка */
+.gift-section {
+    text-align: center;
+}
+
+.gift-hint {
+    font-size: 15px;
+    font-weight: 500;
+    color: #f1f5f9;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    margin-bottom: 20px;
+}
+
+.gift-card {
+    width: 100%;
+    height: 240px;
+    position: relative;
+    cursor: pointer;
+    perspective: 1200px;
+}
+
+.gift-front, .gift-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+/* Лицевая сторона: плотный ледяной градиент без конфликтующего blur */
+.gift-front {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(3, 105, 161, 0.88));
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    box-shadow: 0 20px 50px rgba(2, 132, 199, 0.28);
+    transform: rotateY(0deg);
+    z-index: 2;
+}
+
+.gift-front:hover {
+    border-color: rgba(125, 211, 252, 0.9);
+}
+
+.gift-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.gift-front h3 {
+    font-size: 22px;
+    margin-bottom: 6px;
+    color: #ffffff;
+}
+
+.gift-front span {
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+/* Обратная сторона: изначально развёрнута на 180 градусов */
+.gift-back {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    transform: rotateY(180deg);
+    z-index: 1;
+}
+
+.gift-badge {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 4px 12px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+
+.gift-back h3 {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.gift-back p {
+    font-size: 15px;
+    max-width: 420px;
+    opacity: 0.95;
+}
+
+/* Переворот при клике */
+.gift-card.opened .gift-front {
+    transform: rotateY(-180deg);
+}
+
+.gift-card.opened .gift-back {
+    transform: rotateY(0deg);
+}
+
+footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 40px 20px;
+    font-size: 13px;
+    color: #cbd5e1;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 600px) {
+    .stats-grid { grid-template-columns: 1fr; }
+}
+
+/* Парящие смайлики и мемы по краям слайдов */
+.float-sticker {
+    position: absolute;
+    font-size: 46px;
+    opacity: 0.45; /* полупрозрачные, чтобы не перебивать текст */
+    user-select: none;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+    animation: floatSlow 6s ease-in-out infinite;
+    z-index: 1;
+}
+
+/* Для текстовых мем-плашек (если захочешь вставить фразочки) */
+.float-meme {
+    position: absolute;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.75);
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 14px;
+    border-radius: 20px;
+    user-select: none;
+    pointer-events: none;
+    animation: floatSlow 7s ease-in-out infinite;
+    z-index: 1;
+}
+
+@keyframes floatSlow {
+    0%, 100% { transform: translateY(0px) rotate(var(--rot, -8deg)); }
+    50% { transform: translateY(-14px) rotate(calc(var(--rot, -8deg) + 6deg)); }
+}
+
+/* На узких экранах (телефонах) уменьшаем и прижимаем ближе к краям */
+@media (max-width: 768px) {
+    .float-sticker { font-size: 32px; opacity: 0.3; }
+    .float-meme { font-size: 11px; padding: 4px 10px; opacity: 0.5; }
+}
+
+/* Парящие гифки по краям слайдов */
+.float-gif {
+    position: absolute;
+    width: 110px; /* размер гифки */
+    height: auto;
+    border-radius: 16px;
+    opacity: 0.75;
+    pointer-events: none;
+    user-select: none;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    animation: floatSlow 6s ease-in-out infinite;
+    z-index: 1;
+}
+
+@media (max-width: 768px) {
+    .float-gif { width: 75px; opacity: 0.55; }
+}
+
+/* Контейнер для связки текста и фото */
+.meme-group {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end; /* сдвигаем плашку правее над фото */
+    gap: 16px; /* чёткий отступ между плашкой и картинкой */
+    pointer-events: none;
+    user-select: none;
+    animation: floatSlow 6.5s ease-in-out infinite;
+    z-index: 3;
+}
+
+.float-meme-inline {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 6px 16px;
+    border-radius: 20px;
+    transform: rotate(12deg) translateX(10px); /* наклон и лёгкий вынос вправо */
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.float-gif-inline {
+    width: 130px;
+    height: auto;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transform: rotate(-4deg); /* лёгкий контр-наклон самой картинки */
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 768px) {
+    .meme-group { gap: 10px; right: 4% !important; bottom: 12% !important; }
+    .float-gif-inline { width: 95px; }
+    .float-meme-inline { font-size: 12px; padding: 4px 12px; }
+}
+
+/* Контейнер гирлянды, который крепится к верхней грани карточки */
+.garland-wrap {
+    position: absolute;
+    top: -6px;
+    left: 28px;
+    right: 28px;
+    height: 28px;
+    pointer-events: none;
+    z-index: 10;
+    overflow: visible;
+}
+
+/* Тёмный провод с провисами */
+.garland-wire {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Цоколь и сама лампочка */
+.garland-bulb {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    transform: translate(-50%, -2px);
+    animation: bulbTwinkle 1.8s infinite alternate ease-in-out;
+}
+
+/* Маленький тёмный патрон сверху каждой лампочки */
+.garland-bulb::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 3px;
+    width: 5px;
+    height: 4px;
+    background: #1e293b;
+    border-radius: 1px;
+}
+
+/* Цвета лампочек и их свечение */
+.bulb-red {
+    background: #ff4d6d;
+    box-shadow: 0 0 10px #ff4d6d, 0 0 20px rgba(255, 77, 109, 0.8);
+}
+.bulb-gold {
+    background: #ffd166;
+    box-shadow: 0 0 10px #ffd166, 0 0 20px rgba(255, 209, 102, 0.8);
+}
+.bulb-green {
+    background: #06d6a0;
+    box-shadow: 0 0 10px #06d6a0, 0 0 20px rgba(6, 214, 160, 0.8);
+}
+.bulb-blue {
+    background: #38bdf8;
+    box-shadow: 0 0 10px #38bdf8, 0 0 20px rgba(56, 189, 248, 0.8);
+}
+
+@keyframes bulbTwinkle {
+    0% {
+        opacity: 0.45;
+        filter: brightness(0.8);
+        transform: translate(-50%, -2px) scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        filter: brightness(1.3);
+        transform: translate(-50%, -2px) scale(1.08);
+    }
+}
+
+/* Компактный стеклянный мини-плеер */
+.mini-player {
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 8px 14px;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.mini-player.playing {
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+}
+
+.player-play {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+}
+
+.player-play:hover {
+    transform: scale(1.08);
+}
+
+.player-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 115px;
+}
+
+.player-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #f1f5f9;
+}
+
+.player-time {
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+}
+
+.player-progress {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.player-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #38bdf8;
+    border-radius: 4px;
+    transition: width 0.1s linear;
+}
+
+.player-vol {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#volIcon {
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+}
+
+#volSlider {
+    width: 55px;
+    height: 4px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+}
+
+/* Адаптив плеера для телефона */
+@media (max-width: 768px) {
+    .mini-player {
+        top: 12px;
+        right: 12px;
+        padding: 6px 10px;
+        gap: 8px;
+    }
+    .player-info {
+        width: 85px;
+    }
+    #volSlider {
+        width: 40px;
+    }
+}
+
+/* Точки навигации справа по центру */
+.slide-dots {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 900;
+}
+
+.dot-nav {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.dot-nav.active {
+    background: #38bdf8;
+    transform: scale(1.4);
+    box-shadow: 0 0 10px #38bdf8;
+}
+
+@media (max-width: 768px) {
+    .slide-dots { right: 8px; gap: 10px; }
+    .dot-nav { width: 6px; height: 6px; }
+}
+
+/* Стартовый экран поверх всего сайта */
+.welcome-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(6, 11, 25, 0.78);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.welcome-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.welcome-box {
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    border-radius: 28px;
+    padding: 40px 28px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    animation: popWelcome 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popWelcome {
+    from { opacity: 0; transform: scale(0.92) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.welcome-icon {
+    font-size: 46px;
+    margin-bottom: 14px;
+}
+
+.welcome-box h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.welcome-box p {
+    font-size: 15px;
+    color: #cbd5e1;
+    margin-bottom: 26px;
+}
+
+.welcome-btn {
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #ffffff;
+    border: none;
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(56, 189, 248, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.welcome-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 14px 30px rgba(56, 189, 248, 0.6);
+}
