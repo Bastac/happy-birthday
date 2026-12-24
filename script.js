@@ -228,7 +228,13 @@ document.querySelectorAll('.slide').forEach(slide => {
     const items = slide.querySelectorAll('.float-sticker, .float-meme, .float-gif');
     if (items.length === 0) return;
 
-    const zones = [
+    const isMobile = window.innerWidth <= 768;
+    const zones = isMobile ? [
+        { t1: 9,  t2: 16, side: 'left',  s1: 4, s2: 18 },
+        { t1: 11, t2: 18, side: 'right', s1: 4, s2: 18 },
+        { t1: 79, t2: 85, side: 'left',  s1: 4, s2: 18 },
+        { t1: 79, t2: 85, side: 'right', s1: 4, s2: 18 }
+    ] : [
         { t1: 8,  t2: 22, side: 'left',  s1: 4, s2: 14 },
         { t1: 38, t2: 52, side: 'left',  s1: 3, s2: 10 },
         { t1: 68, t2: 80, side: 'left',  s1: 4, s2: 15 },
